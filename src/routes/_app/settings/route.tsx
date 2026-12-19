@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 /**
  * Settings Layout Route
  * Provides tab navigation between settings sub-pages
@@ -32,32 +33,33 @@ export const Route = createFileRoute('/_app/settings')({
 const tabs = [
   {
     value: 'organization',
-    label: 'Organization',
+    label: 'Organization' as const,
     href: '/settings/organization',
     icon: <Users className="h-4 w-4" />,
   },
   {
     value: 'api-keys',
-    label: 'API Keys',
+    label: 'API Keys' as const,
     href: '/settings/api-keys',
     icon: <Key className="h-4 w-4" />,
     adminOnly: true,
   },
   {
     value: 'passkeys',
-    label: 'Passkeys',
+    label: 'Passkeys' as const,
     href: '/settings/passkeys',
     icon: <Fingerprint className="h-4 w-4" />,
   },
   {
     value: 'developer',
-    label: 'Developer',
+    label: 'Developer' as const,
     href: '/settings/developer',
     icon: <Terminal className="h-4 w-4" />,
   },
 ];
 
 function SettingsLayout() {
+  const { t } = useLocale();
   const location = useLocation();
   const isAdmin = useOrganizationPermission(ADMIN_PERMISSION);
   const visibleTabs = tabs.filter((tab) => isAdmin || !tab.adminOnly);
@@ -74,7 +76,7 @@ function SettingsLayout() {
             <TabsTrigger key={tab.value} value={tab.value} asChild>
               <Link to={tab.href} className="flex items-center gap-2">
                 {tab.icon}
-                {tab.label}
+                {t(tab.label)}
               </Link>
             </TabsTrigger>
           ))}
