@@ -496,3 +496,20 @@ body {
     opacity: 1;
   }
 }
+
+/* Arabic UI: preserve connected letterforms and use locally available Arabic fonts. */
+html[lang='ar'] {
+  --font-sans: 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-body: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --tracking-normal: 0em;
+  font-family: var(--font-sans);
+}
+
+html[lang='ar'] body {
+  letter-spacing: normal;
+}
+
+html[lang='ar'] [data-sidebar='menu-button'] {
+  text-align: start;
+}
