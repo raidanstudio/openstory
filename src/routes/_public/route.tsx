@@ -1,3 +1,4 @@
+import { LanguageToggle, useLocale } from '@/ui/i18n/locale';
 import {
   createFileRoute,
   Link,
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/_public')({
 });
 
 function PublicLayout() {
+  const { t } = useLocale();
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   return (
     <AuthGateProvider>
@@ -28,13 +30,14 @@ function PublicLayout() {
           <div className="flex h-svh flex-col bg-background">
             <header className="flex h-16 shrink-0 items-center justify-end px-6">
               <div className="flex items-center gap-2">
+                <LanguageToggle />
                 <Button
                   asChild
                   size="lg"
                   variant="ghost"
                   className="hidden sm:inline-flex"
                 >
-                  <Link to="/docs">Docs</Link>
+                  <Link to="/docs">{t('Docs')}</Link>
                 </Button>
                 <Button
                   asChild
@@ -42,7 +45,7 @@ function PublicLayout() {
                   variant="ghost"
                   className="hidden sm:inline-flex"
                 >
-                  <Link to="/pricing">Pricing</Link>
+                  <Link to="/pricing">{t('Pricing')}</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="px-5">
                   <a
@@ -59,7 +62,7 @@ function PublicLayout() {
                     to="/login"
                     onClick={() => rememberLastPage(`/${searchStr}`)}
                   >
-                    Sign in
+                    {t('Sign in')}
                   </Link>
                 </Button>
               </div>
