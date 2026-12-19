@@ -1,3 +1,4 @@
+import { LanguageToggle } from '@/ui/i18n/locale';
 import { cn } from '@/ui/utils';
 import {
   SidebarInset,
@@ -148,6 +149,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                   id={SEQUENCE_HEADER_SLOT_ID}
                   className="@container flex min-w-0 flex-1 items-center justify-end empty:hidden"
                 />
+                <LanguageToggle />
                 <AssistantToggle />
               </header>
               <ComplianceRestrictionBanner />
