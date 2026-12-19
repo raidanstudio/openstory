@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import { BillingGateDialog } from '@/billing/ui/billing-gate-dialog';
 import { OpenStoryLogo } from '@/ui/icons/openstory-logo';
 import { PageContainer } from '@/ui/layout/page-container';
@@ -8,7 +9,6 @@ import { useBillingGate } from '@/billing/ui/use-billing-gate';
 import { useSequence } from '@/sequences/ui/use-sequences';
 import { useStyles } from '@/look/ui/use-styles';
 import { useUser } from '@/platform/ui/use-user';
-import { SITE_CONFIG } from '@/ui/marketing/constants';
 import { AUTO_STYLE_ID } from '@/look/auto-style';
 import { briefForStyle } from '@/look/brief-for-style';
 import { styleSlug } from '@/look/style-slug';
@@ -43,19 +43,21 @@ function dismissBillingPrompt() {
 }
 
 function GalleryLink() {
+  const { t } = useLocale();
   return (
     <Link
       to="/gallery"
       className="mt-4 inline-flex shrink-0 items-center justify-center gap-1 self-center text-sm font-medium text-muted-foreground hover:text-foreground short-h:hidden"
     >
-      Browse the gallery to see what you can create
-      <ArrowRight className="size-4" />
+      {t('Browse the gallery to see what you can create')}
+      <ArrowRight className="size-4 rtl:rotate-180" />
     </Link>
   );
 }
 
 // Style sample clips until the front-page films exist (#2372).
 function SampleClipRow() {
+  const { t } = useLocale();
   const { data: styles } = useStyles();
   const entries = buildSampleEntries(
     stylesForComposerCategory(styles ?? [], DEFAULT_COMPOSER_STYLE_CATEGORY)
@@ -64,7 +66,7 @@ function SampleClipRow() {
     .slice(0, 3);
   return (
     <section
-      aria-label="Sample clips"
+      aria-label={t('Sample clips')}
       className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 px-6 pb-12 sm:grid-cols-3"
     >
       {styles
@@ -100,6 +102,7 @@ export function NewSequencePage({
   from,
   composerPath,
 }: NewSequencePageProps) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   // Copy mode (#1037): hand the composer the source sequence and it seeds its
   // script + every generation setting from it, and creates with
@@ -294,8 +297,8 @@ export function NewSequencePage({
     return (
       <div className="flex h-full flex-col overflow-hidden">
         {billingGate}
-        <PageIntro title={SITE_CONFIG.tagline} maxWidth="narrow">
-          {SITE_CONFIG.taglineSub}
+        <PageIntro title={t('Tell your whole story')} maxWidth="narrow">
+          {t('Films, microdramas and brand episodes with consistent characters. Iterate until you nail it.')}
         </PageIntro>
         <PageContainer
           maxWidth="narrow"
@@ -346,10 +349,10 @@ export function NewSequencePage({
             <OpenStoryLogo className="h-8 sm:h-12 short-h:h-8" />
             <div className="flex flex-col items-center gap-1">
               <h1 className="text-center text-xl font-semibold tracking-tight sm:text-2xl">
-                {SITE_CONFIG.tagline}
+                {t('Tell your whole story')}
               </h1>
               <p className="text-center text-sm text-muted-foreground text-pretty max-w-md">
-                {SITE_CONFIG.taglineSub}
+                {t('Films, microdramas and brand episodes with consistent characters. Iterate until you nail it.')}
               </p>
             </div>
           </div>
