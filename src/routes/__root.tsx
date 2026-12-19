@@ -11,6 +11,7 @@ import {
 } from '@/ui/error/app-updated-notice';
 import { DefaultNotFound } from '@/ui/error/default-not-found';
 import { Providers } from '@/ui/providers';
+import { LocaleProvider, useLocale } from '@/ui/i18n/locale';
 import { Button } from '@/ui/shadcn/button';
 import { SITE_CONFIG } from '@/ui/marketing/constants';
 import appCss from '@/styles/global.css?url';
@@ -138,9 +139,18 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootLayout() {
+  return (
+    <LocaleProvider>
+      <RootDocument />
+    </LocaleProvider>
+  );
+}
+
+function RootDocument() {
+  const { locale, dir } = useLocale();
   const { queryClient } = Route.useRouteContext();
   return (
-    <html lang="en" className="dark">
+    <html lang={locale} dir={dir} className="dark">
       <head>
         <HeadContent />
       </head>
