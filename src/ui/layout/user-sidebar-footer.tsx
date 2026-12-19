@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/shadcn/avatar';
 import {
   DropdownMenu,
@@ -37,6 +38,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 export function UserSidebarFooter() {
+  const { t } = useLocale();
   const { data: user, isLoading } = useUser();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,7 +67,7 @@ export function UserSidebarFooter() {
   if (!user) {
     return (
       <SidebarMenuItem>
-        <SidebarMenuButton asChild tooltip="Sign in">
+        <SidebarMenuButton asChild tooltip={t('Sign in')}>
           <Link
             to="/login"
             onClick={() => {
@@ -73,7 +75,7 @@ export function UserSidebarFooter() {
             }}
           >
             <LogIn />
-            <span>Sign in</span>
+            <span>{t('Sign in')}</span>
           </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>
@@ -142,13 +144,13 @@ export function UserSidebarFooter() {
           <DropdownMenuItem asChild>
             <Link to="/settings">
               <Settings className="mr-2 h-4 w-4" />
-              Settings
+              {t('Settings')}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link to="/credits" search={{ tab: 'balance' }}>
               <Wallet className="mr-2 h-4 w-4" />
-              Credits
+              {t('Credits')}
             </Link>
           </DropdownMenuItem>
           <AdminMenuItem />
@@ -158,7 +160,7 @@ export function UserSidebarFooter() {
             disabled={isSigningOut}
           >
             <LogOut className="mr-2 h-4 w-4" />
-            {isSigningOut ? 'Signing out…' : 'Sign Out'}
+            {isSigningOut ? t('Signing out…') : t('Sign Out')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
