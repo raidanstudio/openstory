@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import type { MentionItem } from '@/shots/ui/prompt-mention/mention-items';
 import {
   MarkdownEditor,
@@ -37,13 +38,14 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
   editorRef,
   error,
   maxLength = 5000,
-  placeholder = 'Enter your script here...',
+  placeholder,
   disabled = false,
   showCharacterCount = true,
   loading = false,
   mentionItems,
   onMentionSelect,
 }) => {
+  const { t } = useLocale();
   const handleChange = useCallback(
     (markdown: string) => {
       onValueChange(markdown);
@@ -64,7 +66,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
 
   const isOverLimit = Boolean(maxLength && value.length > maxLength);
   const hasError = Boolean(error) || isOverLimit;
-  const editorValue = loading ? 'Loading...' : value;
+  const editorValue = loading ? t('Loading...') : value;
 
   return (
     <>
@@ -83,7 +85,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
           onKeyDown={handleKeyDown}
           mentionItems={mentionItems}
           onMentionSelect={onMentionSelect}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('Enter your script here...')}
           disabled={disabled}
           aria-invalid={hasError}
           // This is the one height-bounded editor, so it owns the scrolling.
@@ -112,7 +114,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
               <>
                 {' / '}
                 <span>{maxLength.toLocaleString('en-US')}</span>
-                <span> characters</span>
+                <span>{t(' characters')}</span>
               </>
             )}
           </div>
