@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import { openAssistant } from '@/assistant/ui/assistant-store';
 import { elementKindFromFilename } from '@/cast/element-kind';
 import { ThinkingBar } from '@/ui/ai/thinking-bar';
@@ -229,8 +230,6 @@ function useSequenceDraft() {
 
 /** Empty-composer copy (#1255): visible until the user types or shuffles.
  *  Keep this to ~1–2 lines so it fits the phone editor floor. */
-const COMPOSER_SCRIPT_PLACEHOLDER =
-  'Paste a screenplay, or a one-liner we can expand - not a prompt.';
 
 function DurationFitHint({
   videoModel,
@@ -299,6 +298,7 @@ export const ScriptView: FC<{
   onStyleChange,
   allowScriptEdit = false,
 }) => {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const isEditing = !!sequence?.id;
   const voiceDesignAvailable = useVoiceDesignAvailable();
@@ -1719,8 +1719,7 @@ export const ScriptView: FC<{
               this row off so the placeholder is the instruction (#1255). */}
           {!isEditing && sampleStyleId ? (
             <p className="hidden shrink-0 text-xs text-muted-foreground md:block short-h:hidden">
-              Sample script — make it yours, or hit Generate to see it come to
-              life.
+              {t('Sample script — make it yours, or hit Generate to see it come to life.')}
             </p>
           ) : null}
           {/* Grows with content above the editor floor until the card hits
@@ -1740,7 +1739,7 @@ export const ScriptView: FC<{
                 if (canUndoEnhance) setEnhance('canUndoEnhance', false);
               }}
               maxLength={50000}
-              placeholder={COMPOSER_SCRIPT_PLACEHOLDER}
+              placeholder={t('Paste a screenplay, or a one-liner we can expand - not a prompt.')}
               disabled={loading || isDerivedScript}
               showCharacterCount={false}
               mentionItems={mentionItems}
@@ -1782,7 +1781,7 @@ export const ScriptView: FC<{
                 onClick={requestShuffle}
               >
                 <Shuffle className="size-3.5" />
-                Surprise me
+                {t('Surprise me')}
               </Button>
             )}
             {/* CSS-only placement so SSR and hydration match — no useIsMobile
@@ -1817,7 +1816,7 @@ export const ScriptView: FC<{
                   });
                 }}
               >
-                Chat about this
+                {t('Chat about this')}
               </Button>
               {enhanceControls}
               <VoiceInputButton
@@ -1863,7 +1862,7 @@ export const ScriptView: FC<{
                   <span className="text-muted-foreground">+</span>
                   <Kbd>⏎</Kbd>
                 </KbdGroup>
-                <span className="ml-1">to generate</span>
+                <span className="ms-1">{t('to generate')}</span>
               </span>
             </div>
 
@@ -1877,7 +1876,7 @@ export const ScriptView: FC<{
                     variant="secondary"
                     onClick={handleCancel}
                   >
-                    Cancel
+                    {t('Cancel')}
                   </Button>
                 )}
                 {!isEditing && isAuthenticated && (
@@ -1894,7 +1893,7 @@ export const ScriptView: FC<{
                       blankSequence.mutate();
                     }}
                   >
-                    {blankSequence.isPending ? 'Starting…' : 'Start blank'}
+                    {blankSequence.isPending ? t('Starting…') : t('Start blank')}
                   </Button>
                 )}
                 {/* Signed out it is an outline button and opens sign-in (#2372). */}
@@ -1902,7 +1901,7 @@ export const ScriptView: FC<{
                   type="submit"
                   disabled={isDisabled}
                   aria-label={
-                    isAuthenticated ? undefined : 'Sign in to Generate'
+                    isAuthenticated ? undefined : t('Sign in to Generate')
                   }
                   variant={isAuthenticated ? 'default' : 'outline'}
                   className={cn(
@@ -1930,14 +1929,14 @@ export const ScriptView: FC<{
                         <GenerateSequenceIcon className="size-4" />
                       )}
                       {isSubmitting
-                        ? 'Generating…'
+                        ? t('Generating…')
                         : isElementBusy
-                          ? 'Analyzing elements…'
+                          ? t('Analyzing elements…')
                           : isCastBusy
-                            ? 'Adding character images…'
+                            ? t('Adding character images…')
                             : isEditing
-                              ? 'Generate Copy'
-                              : 'Generate'}
+                              ? t('Generate Copy')
+                              : t('Generate')}
                     </InButtonCost>
                   </span>
                   {/* Shine effect */}
