@@ -1,3 +1,5 @@
+import { useLocale } from '@/ui/i18n/locale';
+import type { MessageKey } from '@/ui/i18n/messages';
 /**
  * The shot spec (#1929), one form on the Shot tab (#2350): framing, then
  * motion. Saving rebuilds the prompts from the spec for free. A written
@@ -52,11 +54,13 @@ import type { MentionItem } from './prompt-mention/mention-items';
 import { useSequenceMentionItems } from './use-mention-items';
 import { useSaveShotSpec, useShotSpec } from './use-shot-spec';
 
+type ShotPreset = (typeof SHOT_SIZES | typeof CAMERA_ANGLES | typeof CAMERA_MOVES | typeof MOVE_PACINGS)[number];
+
 type Field = {
   name: string;
-  label: string;
+  label: MessageKey;
   read: (spec: StoredShotSpec) => string;
-  suggestions?: readonly string[];
+  suggestions?: readonly ShotPreset[];
 };
 
 const FIELDS = {
@@ -103,7 +107,7 @@ const FIELDS = {
   soundCue: { name: 'soundCue', label: 'Sound', read: (s) => s.soundCue },
 } satisfies Record<string, Field>;
 
-const GROUPS: { label: string; fields: Field[] }[] = [
+const GROUPS: { label: MessageKey; fields: Field[] }[] = [
   {
     label: 'Framing',
     fields: [
@@ -179,6 +183,7 @@ export function ShotSpecForm({
   shotId: string;
   shotSeconds: number;
 }) {
+  const { t } = useLocale();
   const { data } = useShotSpec({ sequenceId, shotId });
   if (!data) {
     return (
@@ -191,7 +196,7 @@ export function ShotSpecForm({
   if (!data.spec) {
     return (
       <p className="text-xs text-muted-foreground">
-        No shot spec yet. Rewrite shot writes one.
+        {t("No shot spec yet. Rewrite shot writes one.")}
       </p>
     );
   }
@@ -227,6 +232,7 @@ function SpecFields({
   visualWritten: boolean;
   motionWritten: boolean;
 }) {
+  const { t } = useLocale();
   const save = useSaveShotSpec(sequenceId);
   const { items: mentionItems, onMentionRename } =
     useSequenceMentionItems(sequenceId);
@@ -236,11 +242,11 @@ function SpecFields({
   const [pending, setPending] = useState<ShotSpecEdit | null>(null);
   const updating = verdict === 'updating';
   const status = updating
-    ? 'Rewriting…'
+    ? t("Rewriting…")
     : dirty
-      ? 'Unsaved changes'
+      ? t("Unsaved changes")
       : verdict === 'stale'
-        ? 'Script changed since it was written'
+        ? t("Script changed since it was written")
         : '';
 
   const submit = (next: ShotSpecEdit, replace: boolean) => {
@@ -257,10 +263,10 @@ function SpecFields({
       {
         onSuccess: () => {
           setDirty(false);
-          toast.success('Shot spec saved');
+          toast.success(t("Shot spec saved"));
         },
         onError: (error) =>
-          toast.error('Could not save the shot spec', {
+          toast.error(t("Could not save the shot spec"), {
             description: errorMessage(error),
           }),
       }
@@ -280,7 +286,7 @@ function SpecFields({
           specFromForm(new FormData(event.currentTarget), spec)
         );
         if (!parsed.success) {
-          toast.error('Could not save the shot spec', {
+          toast.error(t("Could not save the shot spec"), {
             description: parsed.error.issues[0]?.message,
           });
           return;
@@ -290,7 +296,7 @@ function SpecFields({
       }}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium">Shot spec</h3>
+        <h3 className="text-sm font-medium">{t("Shot spec")}</h3>
         <span
           className="truncate text-xs text-muted-foreground"
           aria-live="polite"
@@ -306,7 +312,7 @@ function SpecFields({
           {GROUPS.map((group) => (
             <div key={group.label} className="flex flex-col gap-3">
               <span className="text-xs font-medium text-muted-foreground">
-                {group.label}
+                {t(group.label)}
               </span>
               {group.fields.map((field) => (
                 <SpecField
@@ -347,14 +353,14 @@ function SpecFields({
               variant="outline"
               disabled={save.isPending}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               type="submit"
               size="sm"
               disabled={save.isPending || updating}
             >
-              {save.isPending ? 'Saving…' : 'Save'}
+              {save.isPending ? t("Saving…") : t("Save")}
             </Button>
           </div>
         )}
@@ -368,27 +374,27 @@ function SpecFields({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Replace your written prompt?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Replace your written prompt?")}</AlertDialogTitle>
             <AlertDialogDescription>
               You wrote the {writtenLabel(visualWritten, motionWritten)}.
               Replace it with one built from this spec, or keep your text.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (pending) submit(pending, false);
               }}
             >
-              Keep mine
+              {t("Keep mine")}
             </AlertDialogAction>
             <AlertDialogAction
               onClick={() => {
                 if (pending) submit(pending, true);
               }}
             >
-              Replace
+              {t("Replace")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -415,13 +421,14 @@ function SpecField({
   onMentionRename: (item: MentionItem, name: string) => void;
   onEdit: () => void;
 }) {
+  const { t } = useLocale();
   const [value, setValue] = useState(initial);
   // The editor re-emits on mount; only a change after focus is an edit.
   const focused = useRef(false);
   return (
     <div className="flex flex-col gap-1">
       <div className="flex min-h-7 items-center justify-between gap-2">
-        <span className="text-xs">{field.label}</span>
+        <span className="text-xs">{t(field.label)}</span>
         {field.suggestions && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -430,9 +437,9 @@ function SpecField({
                 size="xs"
                 variant="ghost"
                 disabled={disabled}
-                aria-label={`${field.label} presets`}
+                aria-label={`${t(field.label)} — ${t('Presets')}`}
               >
-                Presets
+                {t("Presets")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-72">
@@ -444,7 +451,7 @@ function SpecField({
                     onEdit();
                   }}
                 >
-                  {option}
+                  {t(option)}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -453,7 +460,7 @@ function SpecField({
       </div>
       <MarkdownEditor
         id={id}
-        aria-label={field.label}
+        aria-label={t(field.label)}
         value={value}
         onValueChange={(next) => {
           setValue(next);
@@ -500,6 +507,7 @@ function KeyframeFields({
   onMentionRename: (item: MentionItem, name: string) => void;
   onEdit: () => void;
 }) {
+  const { t } = useLocale();
   const [rows, setRows] = useState<KeyframeRow[]>(() =>
     initial.map((keyframe, key) => ({
       key,
@@ -536,7 +544,7 @@ function KeyframeFields({
     <div className="flex flex-col gap-3">
       <div className="flex min-h-7 items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">
-          Keyframes
+          {t("Keyframes")}
         </span>
         {rows.length === 0 && (
           <Button
@@ -546,7 +554,7 @@ function KeyframeFields({
             disabled={disabled}
             onClick={() => insertAfter(-1)}
           >
-            Add keyframe
+            {t("Add keyframe")}
           </Button>
         )}
       </div>
@@ -651,12 +659,12 @@ function KeyframeFields({
                 </div>
               </div>
               <label htmlFor={actionId} className="text-xs">
-                Action
+                {t("Action")}
               </label>
               <MarkdownEditor
                 id={actionId}
                 aria-label={`Keyframe ${index + 1} action`}
-                placeholder="What happens in this stage"
+                placeholder={t("What happens in this stage")}
                 value={row.action}
                 onValueChange={(action) => {
                   const next = patch(row.key, { action });
@@ -672,12 +680,12 @@ function KeyframeFields({
               />
               <input type="hidden" name="keyframeAction" value={row.action} />
               <label htmlFor={cameraId} className="text-xs">
-                Camera
+                {t("Camera")}
               </label>
               <MarkdownEditor
                 id={cameraId}
                 aria-label={`Keyframe ${index + 1} camera`}
-                placeholder="Where the camera is in this stage"
+                placeholder={t("Where the camera is in this stage")}
                 value={row.camera}
                 onValueChange={(camera) => {
                   const next = patch(row.key, { camera });
