@@ -217,20 +217,43 @@ export const arabicMessages = {
   "Publish to social…": "النشر على منصات التواصل…",
   "Rendering on server": "جارٍ التصيير على الخادم",
   "Rendering…": "جارٍ التصيير…",
-  "finals not rendered": "لم تُصيّر النسخ النهائية"
+  "finals not rendered": "لم تُصيّر النسخ النهائية",
+  "Speaker": "المتحدث",
+  "Tone": "نبرة الأداء",
+  "Dialogue text": "نص الحوار",
+  "What they say": "اكتب نص الحوار",
+  "Unattributed": "دون تحديد المتحدث",
+  "Remove": "إزالة"
 } as const;
 
 export type MessageKey = keyof typeof arabicMessages;
-export type Locale = 'en' | 'ar';
+type LocaleDefinition = {
+  label: string;
+  direction: 'ltr' | 'rtl';
+  messages?: Partial<Record<MessageKey, string>>;
+};
 
-export function parseLocale(value: unknown): Locale {
-  return value === 'ar' ? 'ar' : 'en';
+export const locales = {
+  en: { label: 'English', direction: 'ltr' },
+  ar: { label: 'العربية', direction: 'rtl', messages: arabicMessages },
+} as const satisfies Record<string, LocaleDefinition>;
+
+export type Locale = keyof typeof locales;
+export const DEFAULT_LOCALE: Locale = 'en';
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === 'string' && Object.hasOwn(locales, value);
 }
 
-export function directionFor(locale: Locale): 'ltr' | 'rtl' {
-  return locale === 'ar' ? 'rtl' : 'ltr';
+export function parseLocale(value: unknown): Locale {
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
+export function directionFor(locale: Locale): LocaleDefinition['direction'] {
+  return locales[locale].direction;
 }
 
 export function translate(locale: Locale, key: MessageKey): string {
-  return locale === 'ar' ? arabicMessages[key] : key;
+  const definition: LocaleDefinition = locales[locale];
+  return definition.messages?.[key] ?? key;
 }
