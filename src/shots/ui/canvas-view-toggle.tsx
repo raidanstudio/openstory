@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 /**
  * Canvas / Script switch for the centre column (#1037).
  *
@@ -29,7 +30,9 @@ export const CanvasViewToggle: React.FC<CanvasViewToggleProps> = ({
   onViewChange,
   canvasDisabled,
   trailing,
-}) => (
+}) => {
+  const { t } = useLocale();
+  return (
   // Toggle centred over the preview, actions on the right: the empty first
   // column balances the last so the toggle does not drift left. The row is
   // the `viewbar` container: its width, not the screen's, decides whether
@@ -51,17 +54,18 @@ export const CanvasViewToggle: React.FC<CanvasViewToggleProps> = ({
     >
       <ToggleGroupItem
         value="canvas"
-        aria-label="Show the canvas"
+        aria-label={t("Show the canvas")}
         disabled={canvasDisabled}
       >
         <Film className="mr-1.5 h-3.5 w-3.5" />
-        Canvas
+        {t("Canvas")}
       </ToggleGroupItem>
-      <ToggleGroupItem value="script" aria-label="Show the script">
+      <ToggleGroupItem value="script" aria-label={t("Show the script")}>
         <FileText className="mr-1.5 h-3.5 w-3.5" />
-        Script
+        {t("Script")}
       </ToggleGroupItem>
     </ToggleGroup>
     <div className="flex items-center justify-end gap-1">{trailing}</div>
   </div>
-);
+  );
+};
