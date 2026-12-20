@@ -1,3 +1,5 @@
+import { useLocale } from '@/ui/i18n/locale';
+import type { MessageKey } from '@/ui/i18n/messages';
 import { ThinkingBar } from '@/ui/ai/thinking-bar';
 import { InButtonCost, costButtonClassName } from '@/billing/ui/action-cost';
 import type { ModelGenerationStatus } from '@/models/ui/pickers/base-model-selector';
@@ -181,7 +183,7 @@ function toastGenerationError(label: string, error: unknown) {
 /** Inspector tab values ARE the URL facet tokens — one set, no mapping. */
 export type TabValue = SceneFacet;
 
-export type TabDescriptor = { value: TabValue; label: string };
+export type TabDescriptor = { value: TabValue; label: MessageKey };
 
 /**
  * The inspector tabs shown for a given selection scope (#986). Tabs are
@@ -405,6 +407,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
   scenes,
   onSelectScene,
 }) => {
+  const { t: tr } = useLocale();
   const scriptSceneId = scene?.id;
   const scriptText = scene?.script?.extract;
   const divergentImageVariant = useMemo(
@@ -1621,7 +1624,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
           <SelectContent>
             {visibleTabs.map((t) => (
               <SelectItem key={t.value} value={t.value}>
-                {t.label}
+                {tr(t.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -1633,7 +1636,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
       <TabsList className="hidden @[360px]/inspector:inline-flex">
         {visibleTabs.map((t) => (
           <TabsTrigger key={t.value} value={t.value} disabled={!hydrated}>
-            {t.label}
+            {tr(t.label)}
             {t.value === 'shot' && storyboardStale && (
               <StalenessIndicator
                 artifact="storyboard"
@@ -1750,7 +1753,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
               htmlFor="scene-use-start-frame"
               className="text-sm font-medium"
             >
-              Use start frame
+              {tr("Use start frame")}
             </label>
             <Switch
               id="scene-use-start-frame"
@@ -1869,9 +1872,9 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                 placeholder={
                   isAwaitingVisualPrompt
                     ? isStreamingVisualPrompt
-                      ? 'Streaming prompt…'
-                      : 'Regenerating prompt…'
-                    : 'Enter image prompt… (type @ to insert elements, cast, locations)'
+                      ? tr("Streaming prompt…")
+                      : tr("Regenerating prompt…")
+                    : tr("Enter image prompt… (type @ to insert elements, cast, locations)")
                 }
                 className="min-h-[120px]"
                 // Lock while streaming so local edits can't fight the LLM.
@@ -1890,7 +1893,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                     }}
                     disabled={saveVisualPrompt.isPending}
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </Button>
                   <Button
                     size="sm"
@@ -1900,7 +1903,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                     {saveVisualPrompt.isPending && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    {saveVisualPrompt.isPending ? 'Saving…' : 'Save'}
+                    {saveVisualPrompt.isPending ? tr("Saving…") : tr("Save")}
                   </Button>
                 </div>
               )}
@@ -1910,7 +1913,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
               from the shot's selected image version and picking a different one
               applies to the next generation. */}
             <div className="space-y-2">
-              <span className="text-sm font-medium">Model</span>
+              <span className="text-sm font-medium">{tr("Model")}</span>
               <ImageModelSelector
                 selectedModel={effectiveImageModel}
                 onModelChange={(model) => onImageModelChange?.(model)}
@@ -1964,7 +1967,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                 variant="outline"
                 onClick={() => setHistoryOpen('visual')}
                 disabled={!shot}
-                aria-label="Show visual history"
+                aria-label={tr("Show visual history")}
               >
                 <History className="mr-2 h-4 w-4" />
                 History
@@ -2168,9 +2171,9 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
               placeholder={
                 isAwaitingMotionPrompt
                   ? isStreamingMotionPrompt
-                    ? 'Streaming prompt…'
-                    : 'Regenerating prompt…'
-                  : 'Enter motion prompt… (type @ to insert elements, cast, locations)'
+                    ? tr("Streaming prompt…")
+                    : tr("Regenerating prompt…")
+                  : tr("Enter motion prompt… (type @ to insert elements, cast, locations)")
               }
               className="min-h-[120px]"
               // Lock while streaming so local edits can't fight the LLM.
@@ -2189,7 +2192,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                   }}
                   disabled={saveMotionPrompt.isPending}
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
                 <Button
                   size="sm"
@@ -2199,7 +2202,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                   {saveMotionPrompt.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  {saveMotionPrompt.isPending ? 'Saving…' : 'Save'}
+                  {saveMotionPrompt.isPending ? tr("Saving…") : tr("Save")}
                 </Button>
               </div>
             )}
@@ -2208,7 +2211,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
           {/* Model selector — per-asset (#1066): seeded from the shot's selected
               video version; a pick applies to the next generation. */}
           <div className="space-y-2">
-            <span className="text-sm font-medium">Model</span>
+            <span className="text-sm font-medium">{tr("Model")}</span>
             <MotionModelSelector
               selectedModel={effectiveMotionModel}
               onModelChange={(model) => onVideoModelChange?.(model)}
@@ -2281,7 +2284,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
             onClick={() => setHistoryOpen('motion')}
             disabled={!shot}
             className="w-full"
-            aria-label="Show motion history"
+            aria-label={tr("Show motion history")}
           >
             <History className="mr-2 h-4 w-4" />
             History
@@ -2330,7 +2333,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                 }
                 disabled={isGenerating || isGeneratingMotion}
               />
-              <span>Include SFX &amp; dialogue</span>
+              <span>{tr("Include SFX & dialogue")}</span>
             </label>
           )}
 
@@ -2468,18 +2471,18 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
           >
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Generate without audio?</AlertDialogTitle>
+                <AlertDialogTitle>{tr("Generate without audio?")}</AlertDialogTitle>
                 <AlertDialogDescription>
                   SFX &amp; dialogue is off, so {silencedVoiceLines.join(', ')}{' '}
                   won&apos;t be heard. The clip will be silent.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => void handleRegenerateMotion()}
                 >
-                  Generate silent
+                  {tr("Generate silent")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -2573,7 +2576,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Replace your written prompt?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Replace your written prompt?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {rewritesShot
                 ? 'Rewrite shot refills the shot spec. Replace your text with a prompt built from it, or keep your text.'
@@ -2581,7 +2584,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             {rewritesShot && (
               <AlertDialogAction
                 onClick={() => {
@@ -2593,7 +2596,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                   }
                 }}
               >
-                Keep mine
+                {tr("Keep mine")}
               </AlertDialogAction>
             )}
             <AlertDialogAction
@@ -2607,7 +2610,7 @@ export const SceneScriptPrompts: React.FC<SceneScriptPromptsProps> = ({
                 }
               }}
             >
-              Replace
+              {tr("Replace")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
