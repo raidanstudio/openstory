@@ -11,7 +11,15 @@ describe('Arabic UI messages', () => {
     expect(translate('en', 'Sequences')).toBe('Sequences');
     expect(translate('ar', 'Sequences')).toBe('تسلسلات المشاهد');
   });
-  it('has non-empty Arabic translations for every initial message', () => {
+  it('distinguishes cinematic concepts and preserves English preset values', () => {
+    expect(translate('ar', 'Scene')).toBe('مشهد');
+    expect(translate('ar', 'Shot')).toBe('لقطة');
+    expect(translate('ar', 'Shot size')).toBe('حجم اللقطة');
+    expect(translate('ar', 'pan')).toBe('دوران أفقي');
+    expect(translate('ar', 'tilt')).toBe('دوران عمودي');
+    expect(translate('en', 'close-up')).toBe('close-up');
+  });
+  it('has non-empty Arabic translations for every message', () => {
     for (const translation of Object.values(arabicMessages)) {
       expect(translation).toMatch(/[\u0600-\u06ff]/);
     }
