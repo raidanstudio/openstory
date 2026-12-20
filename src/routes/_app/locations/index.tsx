@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import { PHOTOREAL_RENDERING } from '@/cast/rendering';
 import { NewLocationDialog } from '@/cast/ui/location-library/new-location-dialog';
 import { OrganizationLocationList } from '@/cast/ui/location-library/organization-location-list';
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/_app/locations/')({
 });
 
 function LocationsPage() {
+  const { t } = useLocale();
   const { data: session, isPending } = useAuthSession();
   const navigate = useNavigate();
   const { search } = Route.useSearch();
@@ -28,7 +30,7 @@ function LocationsPage() {
   return (
     <div ref={scrollRef} className="h-full overflow-auto">
       <PageIntro
-        title="Locations"
+        title={t('Locations')}
         actions={
           session ? (
             <NewLocationDialog
@@ -43,15 +45,15 @@ function LocationsPage() {
           ) : undefined
         }
       >
-        Every location your organization has. Use one in a script with @.
+        {t("Every location your organization has. Use one in a script with @.")}
       </PageIntro>
       <PageContainer padding="none" className="pb-8">
         {session ? (
           <div className="flex flex-col gap-6">
             <Input
               type="search"
-              aria-label="Search locations"
-              placeholder="Search locations…"
+              aria-label={t("Search locations")}
+              placeholder={t("Search locations…")}
               defaultValue={search ?? ''}
               className="max-w-md"
               // The URL holds the filter; the list is filtered as it is typed.
@@ -75,8 +77,8 @@ function LocationsPage() {
         ) : (
           <EmptyState
             icon={<MapPin className="h-12 w-12" />}
-            title="Sign in to see your locations"
-            description="Locations belong to your organization."
+            title={t("Sign in to see your locations")}
+            description={t("Locations belong to your organization.")}
             action={<SignInButton />}
           />
         )}
