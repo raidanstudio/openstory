@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import type React from 'react';
 import { useRef, useState } from 'react';
 import { describeUploadFn } from '@/cast/describe-upload.fn';
@@ -38,6 +39,7 @@ export const NewLocationDialog: React.FC<{
   /** Photoreal from the Locations page; the picked style's medium from the picker. */
   rendering: () => string;
 }> = ({ trigger, onCreated, rendering }) => {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
@@ -62,7 +64,7 @@ export const NewLocationDialog: React.FC<{
         }
       })
       .catch((error: unknown) => {
-        toast.error('Photo not described', {
+        toast.error(t("Photo not described"), {
           description: errorMessage(error),
         });
       })
@@ -99,7 +101,7 @@ export const NewLocationDialog: React.FC<{
       Object.fromEntries(new FormData(form))
     );
     if (!result.success) {
-      toast.error('Check the location fields', {
+      toast.error(t("Check the location fields"), {
         description: result.error.issues[0]?.message,
       });
       return;
@@ -108,7 +110,7 @@ export const NewLocationDialog: React.FC<{
     try {
       renderingText = rendering();
     } catch (error) {
-      toast.error('Location not created', {
+      toast.error(t("Location not created"), {
         description: errorMessage(error),
       });
       return;
@@ -126,7 +128,7 @@ export const NewLocationDialog: React.FC<{
           onCreated(location);
         },
         onError: (error) =>
-          toast.error('Location not created', {
+          toast.error(t("Location not created"), {
             description: errorMessage(error),
           }),
       }
@@ -141,13 +143,13 @@ export const NewLocationDialog: React.FC<{
       }
     >
       <DialogTrigger asChild>
-        {trigger ?? <Button disabled={!hydrated}>New location</Button>}
+        {trigger ?? <Button disabled={!hydrated}>{t("New location")}</Button>}
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>New location</DialogTitle>
+          <DialogTitle>{t("New location")}</DialogTitle>
           <DialogDescription>
-            Photos are checked for a real person and fill a blank description.
+            {t("Photos are checked for a real person and fill a blank description.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -156,29 +158,29 @@ export const NewLocationDialog: React.FC<{
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1">
-            <Label htmlFor="new-organization-location-name">Name</Label>
+            <Label htmlFor="new-organization-location-name">{t("Name")}</Label>
             <Input
               id="new-organization-location-name"
               name="name"
               autoComplete="off"
-              placeholder="Coffee shop…"
+              placeholder={t("Coffee shop…")}
               required
             />
           </div>
           <div className="flex flex-col gap-1">
             <Label htmlFor="new-organization-location-description">
-              Description (optional)
+              {t("Description (optional)")}
             </Label>
             <Textarea
               ref={description}
               id="new-organization-location-description"
               name="description"
               rows={3}
-              placeholder={describing ? 'Describing the photo…' : undefined}
+              placeholder={describing ? t("Describing the photo…") : undefined}
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label>Photos (optional)</Label>
+            <Label>{t("Photos (optional)")}</Label>
             <LocationMediaUpload
               files={files}
               onFilesChange={(next) => {
@@ -197,10 +199,10 @@ export const NewLocationDialog: React.FC<{
               disabled={createLocation.isPending || uploading || waiting}
             >
               {createLocation.isPending || waiting
-                ? 'Creating…'
+                ? t("Creating…")
                 : uploading
-                  ? 'Uploading…'
-                  : 'Create'}
+                  ? t("Uploading…")
+                  : t("Create")}
             </Button>
           </div>
         </form>
