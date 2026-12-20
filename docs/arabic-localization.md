@@ -41,6 +41,14 @@ Phase 1: navigation, public composer headings and selected controls; language se
 
 Localize the sequence, character and location landing pages, script blocks, scene rail, shot inspector tabs and selected prompt controls, shot specification fields and camera vocabulary display, character/location creation and export menu. Preset labels are localized only for display; selecting one still stores the original vocabulary token. A keyframe here describes a timed stage of a shot, not an animation rig keyframe. Timeline playback, full generation dialogs and remaining controls still require an audit.
 
+## Contributing another UI language
+
+1. Add an entry to `locales` in `src/ui/i18n/messages.ts` with a BCP 47 language tag, its name in that language, text direction, and a typed message dictionary. The picker reads the registry automatically. Missing messages fall back to English.
+2. Translate in context. Review the actual screen and action before choosing the term. For example, dialogue uses “Speaker” for the person speaking. When an English term has distinct meanings, use separate message keys. Review the terminology with a fluent speaker familiar with film production.
+3. Keep visible labels, placeholders, accessible names, tooltips and feedback in sync. Translate whole messages. Use locale-aware formatting and plural rules for dynamic values. Avoid joining translated fragments in new strings.
+4. Keep model IDs, URLs, field names, preset values and user-entered content intact. Use logical CSS properties for the interface, auto direction for mixed-direction user text where appropriate, and preserve chronological playback controls when reviewing RTL.
+5. In the contribution, list the translated screens and any English fallback. Include the production build and type-check results, and desktop/mobile screenshots for a representative flow.
+
 ## Review before merge
 
 - Check Arabic and English at desktop/mobile widths, collapsed navigation, dialogs, and text sizes.
