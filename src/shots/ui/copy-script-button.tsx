@@ -1,3 +1,5 @@
+import { useLocale } from '@/ui/i18n/locale';
+import type { MessageKey } from '@/ui/i18n/messages';
 /**
  * Copy the whole script — the composed document (#1037).
  *
@@ -26,8 +28,8 @@ type CopyStatus = 'idle' | 'copied' | 'failed';
 const STATUS: Record<
   CopyStatus,
   {
-    label: string;
-    announced: string;
+    label: MessageKey;
+    announced: MessageKey;
     Icon: typeof CopyIcon;
     className?: string;
   }
@@ -49,6 +51,7 @@ const STATUS: Record<
 export const CopyScriptButton: React.FC<{ sequenceId: string }> = ({
   sequenceId,
 }) => {
+  const { t } = useLocale();
   const { data: composed } = useComposedScript(sequenceId);
   const [status, setStatus] = useState<CopyStatus>('idle');
   // Bumped on every attempt so a repeat tap restarts the reset timer — keyed on
@@ -69,10 +72,10 @@ export const CopyScriptButton: React.FC<{ sequenceId: string }> = ({
     setAttempt((n) => n + 1);
     if (copied) return;
     // Stable id: three taps in half a second should not stack three toasts.
-    toast.error('Could not copy the script', {
+    toast.error(t("Could not copy the script"), {
       id: 'copy-script-failed',
       description:
-        'Your browser blocked clipboard access. Select the script text to copy it manually.',
+        t("Your browser blocked clipboard access. Select the script text to copy it manually."),
     });
   };
 
@@ -86,7 +89,7 @@ export const CopyScriptButton: React.FC<{ sequenceId: string }> = ({
       className="h-11 px-2 md:h-8 md:px-2.5"
       disabled={!script}
       onClick={() => void handleCopy()}
-      aria-label={announced}
+      aria-label={t(announced)}
     >
       <Icon
         className={cn(
@@ -95,10 +98,10 @@ export const CopyScriptButton: React.FC<{ sequenceId: string }> = ({
         )}
       />
       <span className="sr-only" aria-live="polite">
-        {announced}
+        {t(announced)}
       </span>
       {/* Labelled only when the view bar has room (canvas-view-toggle). */}
-      <span className="hidden @[40rem]/viewbar:inline">{label}</span>
+      <span className="hidden @[40rem]/viewbar:inline">{t(label)}</span>
     </Button>
   );
 };
