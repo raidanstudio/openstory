@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import type React from 'react';
 import { PHOTOREAL_RENDERING } from '@/cast/rendering';
 import { useState } from 'react';
@@ -23,6 +24,7 @@ import { useDiscardGuard } from '@/ui/use-discard-guard';
  * bible and looks are edited. A sequence casts it later with @.
  */
 export const NewCharacterDialog: React.FC = () => {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const createCharacter = useNewCharacter(
     { sequenceId: null, rendering: () => PHOTOREAL_RENDERING },
@@ -40,13 +42,13 @@ export const NewCharacterDialog: React.FC = () => {
       }
     >
       <DialogTrigger asChild>
-        <Button disabled={!hydrated}>New character</Button>
+        <Button disabled={!hydrated}>{t("New character")}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New character</DialogTitle>
+          <DialogTitle>{t("New character")}</DialogTitle>
           <DialogDescription>
-            The rest of the bible, looks and voice are on its page.
+            {t("The rest of the bible, looks and voice are on its page.")}
           </DialogDescription>
         </DialogHeader>
         <NewCharacterForm
@@ -63,7 +65,7 @@ export const NewCharacterDialog: React.FC = () => {
                 });
               },
               onError: (error) =>
-                toast.error('Character not created', {
+                toast.error(t("Character not created"), {
                   description: errorMessage(error),
                 }),
             })
