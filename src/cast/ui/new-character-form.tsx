@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 import { describeUploadFn } from '@/cast/describe-upload.fn';
 import { errorMessage } from '@/platform/errors';
 import { useUploadDraftCharacterSheet } from '@/shots/ui/use-media-upload';
@@ -62,6 +63,7 @@ export const NewCharacterForm: React.FC<{
   /** The first edit, so the dialog can ask before it is thrown away. */
   onEdit: () => void;
 }> = ({ isPending, onSubmit, onEdit }) => {
+  const { t } = useLocale();
   const [files, setFiles] = useState<File[]>([]);
   const [imageBusy, setImageBusy] = useState(false);
   // The dropped image's pipeline; null with no image.
@@ -88,7 +90,7 @@ export const NewCharacterForm: React.FC<{
       } catch (error) {
         // The upload passed the check: keep it, as a photo the sheet is drawn from.
         if (image.current === run) {
-          toast.error('Image not described', {
+          toast.error(t("Image not described"), {
             description: errorMessage(error),
           });
         }
@@ -127,7 +129,7 @@ export const NewCharacterForm: React.FC<{
       Object.fromEntries(new FormData(form))
     );
     if (!result.success) {
-      toast.error('Check the character', {
+      toast.error(t("Check the character"), {
         description: result.error.issues[0]?.message,
       });
       return;
@@ -148,7 +150,7 @@ export const NewCharacterForm: React.FC<{
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <Label htmlFor="new-character-name">Name</Label>
+        <Label htmlFor="new-character-name">{t("Name")}</Label>
         <Input
           id="new-character-name"
           name="name"
@@ -157,7 +159,7 @@ export const NewCharacterForm: React.FC<{
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="new-character-description">Description</Label>
+        <Label htmlFor="new-character-description">{t("Description")}</Label>
         <Textarea
           ref={description}
           id="new-character-description"
@@ -165,7 +167,7 @@ export const NewCharacterForm: React.FC<{
           rows={3}
           maxLength={2000}
           placeholder={
-            imageBusy ? 'Describing the image…' : 'Age, build, face, hair'
+            imageBusy ? t("Describing the image…") : t("Age, build, face, hair")
           }
           onKeyDown={(event) => {
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -176,7 +178,7 @@ export const NewCharacterForm: React.FC<{
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label>Photo or sheet</Label>
+        <Label>{t("Photo or sheet")}</Label>
         <FileUpload
           accept="image/*"
           maxFiles={1}
@@ -195,10 +197,10 @@ export const NewCharacterForm: React.FC<{
           {files.length === 0 && (
             <FileUploadDropzone className="min-h-[100px] focus:border-ring/50 focus:bg-accent/30">
               <Upload className="size-7 text-muted-foreground/50" />
-              <p className="text-sm font-medium">Drag & drop or paste</p>
+              <p className="text-sm font-medium">{t("Drag & drop or paste")}</p>
               <FileUploadTrigger asChild>
                 <Button type="button" variant="outline" size="sm">
-                  Browse
+                  {t("Browse")}
                 </Button>
               </FileUploadTrigger>
             </FileUploadDropzone>
@@ -228,7 +230,7 @@ export const NewCharacterForm: React.FC<{
       </div>
       <div className="flex justify-end">
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Creating…' : 'Create'}
+          {isPending ? t("Creating…") : t("Create")}
         </Button>
       </div>
     </form>
