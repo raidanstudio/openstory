@@ -1,14 +1,23 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { directionFor, parseLocale, translate, type Locale, type MessageKey } from './messages';
+import {
+  DEFAULT_LOCALE,
+  directionFor,
+  isLocale,
+  locales,
+  parseLocale,
+  translate,
+  type Locale,
+  type MessageKey,
+} from './messages';
 
 const STORAGE_KEY = 'openstory:locale';
 const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void }>({
-  locale: 'en',
+  locale: DEFAULT_LOCALE,
   setLocale: () => {},
 });
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('en');
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
   useEffect(() => {
     try {
       setLocaleState(parseLocale(localStorage.getItem(STORAGE_KEY)));
@@ -34,10 +43,21 @@ export function useLocale() {
 
 export function LanguageToggle() {
   const { locale, setLocale, t } = useLocale();
-  const target = locale === 'ar' ? 'en' : 'ar';
   return (
-    <button type="button" className="shrink-0 rounded-md border px-2 py-1 text-sm hover:bg-accent focus-visible:ring-2" aria-label={t('Language') + ': ' + (target === 'ar' ? 'العربية' : 'English')} onClick={() => setLocale(target)}>
-      <span lang={target} dir={directionFor(target)}>{target === 'ar' ? 'العربية' : 'English'}</span>
-    </button>
+    <select
+      aria-label={t('Language')}
+      className="shrink-0 rounded-md border bg-background px-2 py-1 text-sm focus-visible:ring-2"
+      value={locale}
+      onChange={(event) => {
+        const value = event.currentTarget.value;
+        if (isLocale(value)) setLocale(value);
+      }}
+    >
+      {Object.entries(locales).map(([code, definition]) => (
+        <option key={code} value={code} lang={code} dir={definition.direction}>
+          {definition.label}
+        </option>
+      ))}
+    </select>
   );
 }
