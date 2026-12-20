@@ -1,3 +1,4 @@
+import { useLocale } from '@/ui/i18n/locale';
 /**
  * A shot's lines as every dialogue list shows them (#1802): who says what,
  * with Record and Edit beside each line. The tone shows only while a line is
@@ -433,10 +434,11 @@ const SpeakerSelect: React.FC<{
   current: string;
   label: string;
 }> = ({ speakers, current, label }) => {
+  const { t } = useLocale();
   const names =
     current && !speakers.includes(current) ? [...speakers, current] : speakers;
   const items: Record<string, string> = {
-    [NO_SPEAKER]: 'Unattributed',
+    [NO_SPEAKER]: t('Unattributed'),
     ...Object.fromEntries(names.map((name) => [name, name])),
   };
   return (
@@ -450,7 +452,7 @@ const SpeakerSelect: React.FC<{
             {name}
           </SelectItem>
         ))}
-        <SelectItem value={NO_SPEAKER}>Unattributed</SelectItem>
+        <SelectItem value={NO_SPEAKER}>{t('Unattributed')}</SelectItem>
       </SelectContent>
     </Select>
   );
@@ -466,69 +468,74 @@ const LineForm: React.FC<{
   /** Null for a line being added. */
   onRemove: (() => void) | null;
   onCancel: () => void;
-}> = ({ line, label, speakers, saving, onSave, onRemove, onCancel }) => (
-  <form
-    className="flex flex-col gap-2 rounded-md border p-3"
-    onSubmit={(event) => {
-      event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      onSave({
-        character:
-          field(form, 'character') === NO_SPEAKER
-            ? ''
-            : field(form, 'character'),
-        line: field(form, 'line'),
-        tone: field(form, 'tone'),
-      });
-    }}
-  >
-    <div className="flex items-center gap-2">
-      <SpeakerSelect
-        speakers={speakers}
-        current={line?.character ?? ''}
-        label={`${label} character`}
-      />
-      <Input
-        name="tone"
-        defaultValue={line?.tone ?? ''}
-        placeholder="Tone"
-        aria-label={`${label} tone`}
-        autoComplete="off"
-      />
-    </div>
-    <Textarea
-      name="line"
-      defaultValue={line?.line ?? ''}
-      placeholder="What they say"
-      aria-label={`${label} words`}
-      required
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-          event.preventDefault();
-          event.currentTarget.form?.requestSubmit();
-        }
+}> = ({ line, label, speakers, saving, onSave, onRemove, onCancel }) => {
+  const { t } = useLocale();
+  return (
+    <form
+      className="flex flex-col gap-2 rounded-md border p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        onSave({
+          character:
+            field(form, 'character') === NO_SPEAKER
+              ? ''
+              : field(form, 'character'),
+          line: field(form, 'line'),
+          tone: field(form, 'tone'),
+        });
       }}
-      rows={2}
-    />
-    <div className="flex items-center justify-between gap-2">
-      {onRemove ? (
-        <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
-          Remove
-        </Button>
-      ) : (
-        <span />
-      )}
+    >
       <div className="flex items-center gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" size="sm" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </Button>
+        <SpeakerSelect
+          speakers={speakers}
+          current={line?.character ?? ''}
+          label={`${label} — ${t('Speaker')}`}
+        />
+        <Input
+          name="tone"
+          defaultValue={line?.tone ?? ''}
+          placeholder={t('Tone')}
+          dir="auto"
+          aria-label={`${label} — ${t('Tone')}`}
+          autoComplete="off"
+        />
       </div>
-    </div>
-  </form>
-);
+      <Textarea
+        name="line"
+        defaultValue={line?.line ?? ''}
+        placeholder={t('What they say')}
+        dir="auto"
+        aria-label={`${label} — ${t('Dialogue text')}`}
+        required
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        rows={2}
+      />
+      <div className="flex items-center justify-between gap-2">
+        {onRemove ? (
+          <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
+            {t('Remove')}
+          </Button>
+        ) : (
+          <span />
+        )}
+        <div className="flex items-center gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+            {t('Cancel')}
+          </Button>
+          <Button type="submit" size="sm" disabled={saving}>
+            {saving ? t('Saving…') : t('Save')}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+};
 
 const LineWords: React.FC<{ name: string; words: string }> = ({
   name,
