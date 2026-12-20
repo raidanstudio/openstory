@@ -37,6 +37,10 @@ Phase 1: navigation, public composer headings and selected controls; language se
 | Asset | أصل إنتاجي | Reusable media/design asset |
 | Export | تصدير | Deliver media |
 
+## Phase 2
+
+Localize the sequence, character and location landing pages, script blocks, scene rail, shot inspector tabs and selected prompt controls, shot specification fields and camera vocabulary display, character/location creation and export menu. Preset labels are localized only for display; selecting one still stores the original vocabulary token. A keyframe here describes a timed stage of a shot, not an animation rig keyframe. Timeline playback, full generation dialogs and remaining controls still require an audit.
+
 ## Review before merge
 
 - Check Arabic and English at desktop/mobile widths, collapsed navigation, dialogs, and text sizes.
